@@ -21,7 +21,8 @@ export class ToastService {
 
   private show(type: Toast['type'], message: string) {
     const id = this.nextId++;
-    this.toasts.update((t) => [...t.slice(-3), { id, type, message }]);
-    setTimeout(() => this.dismiss(id), 3500);
+    this.toasts.update((t) => [...t.slice(-1), { id, type, message }]);
+    // Quick confirmations; errors stay a little longer so they can be read
+    setTimeout(() => this.dismiss(id), type === 'success' ? 1500 : 3000);
   }
 }
