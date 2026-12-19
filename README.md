@@ -2,6 +2,8 @@
 
 A full-stack pizza delivery app built with **Angular**, **Express**, **Node.js** and **MongoDB** (MEAN). Customers order and track pizzas; admins manage the menu, prices, orders and customers.
 
+🎥 **[Watch the demo on YouTube](https://youtu.be/C9P8E8xytK4)**
+
 ## Features
 
 **Customers**
