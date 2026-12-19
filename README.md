@@ -13,7 +13,8 @@ A full-stack pizza delivery app built with **Angular**, **Express**, **Node.js**
 - **Sign in with Google** or email and password
 - Responsive on phone, tablet and desktop
 
-**Admins** (`/admin`, sign in at `/admin/login`)
+**Admins** (`/admin`)
+- Separate sign-in page at `/admin/login`: email and password only, no Google
 - Dashboard with revenue, orders, customers and recent orders
 - Add, edit, delete and mark pizzas sold out
 - Edit size, crust, topping and delivery prices, and the free-delivery amount
@@ -66,10 +67,10 @@ npm start               # http://localhost:5173
 
 ### Demo accounts
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@pizzazone.com` | `Admin@12345` |
-| Customer | `customer@pizzazone.com` | `Customer@12345` |
+| Role | Sign in at | Email | Password |
+|---|---|---|---|
+| Admin | http://localhost:5173/admin/login | `admin@pizzazone.com` | `Admin@12345` |
+| Customer | http://localhost:5173/login | `customer@pizzazone.com` | `Customer@12345` |
 
 > Change these before deploying publicly.
 
