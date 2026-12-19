@@ -1,0 +1,164 @@
+<div class="admin-pizzas-page">
+  <div class="admin-page-header">
+    <div>
+      <h2>Menu</h2>
+      <p class="admin-page-desc">Add pizzas, edit details and mark items as sold out.</p>
+    </div>
+    <button (click)="openAdd()" class="btn btn-primary btn-sm"><app-icon name="plus" [size]="16" /> Add Pizza</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="card admin-filter-bar">
+    <div class="admin-search-box">
+      <app-icon name="search" [size]="16" class="search-icon" />
+      <input type="text" placeholder="Search by name or ingredient" [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search pizzas" />
+      @if (search()) {
+        <button class="clear-btn" (click)="search.set('')" aria-label="Clear search"><app-icon name="x" [size]="14" /></button>
+      }
+    </div>
+    <div class="admin-cat-tabs">
+      @for (cat of categories; track cat) {
+        <button class="cat-tab-btn" [class.active]="selectedCategory() === cat" (click)="selectedCategory.set(cat)">{{ cat }}</button>
+      }
+    </div>
+  </div>
+
+  <!-- Pizzas Table -->
+  <div class="card admin-table-card">
+    @if (loading()) {
+      <div class="admin-loading-wrap"><div class="spinner"></div></div>
+    } @else if (filtered().length === 0) {
+      <div class="empty-state" style="padding: 60px 0">
+        <div class="empty-icon">🍕</div>
+        <h3>No pizzas match</h3>
+        <p>Clear the search or add a new pizza.</p>
+        <button (click)="openAdd()" class="btn btn-primary btn-sm"><app-icon name="plus" [size]="14" /> Add Pizza</button>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr><th>Pizza</th><th>Category</th><th>Price</th><th>Tags</th><th>Availability</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            @for (pizza of filtered(); track pizza._id) {
+              <tr [class.row-disabled]="!pizza.isAvailable">
+                <td>
+                  <div class="pizza-cell">
+                    <img [src]="pizza.image || fallbackImg" [alt]="pizza.name" class="pizza-thumb" />
+                    <div>
+                      <strong class="pizza-name-text">{{ pizza.name }}</strong>
+                      <span class="pizza-desc-text">{{ (pizza.description || '').slice(0, 50) }}...</span>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="cat-badge">{{ pizza.category || 'Classic' }}</span></td>
+                <td><strong class="price-text">{{ pizza.price | price }}</strong></td>
+                <td>
+                  <div class="tags-cluster">
+                    @if (isVeg(pizza)) { <span class="badge badge-veg">Veg</span> }
+                    @if (pizza.isSpicy) { <span class="badge badge-spicy">Spicy</span> }
+                    @if (pizza.isPopular) { <span class="badge badge-premium">Popular</span> }
+                  </div>
+                </td>
+                <td>
+                  <button (click)="toggleAvailability(pizza)" class="toggle-stock-btn" [class.in-stock]="pizza.isAvailable"
+                          [class.out-stock]="!pizza.isAvailable" title="Toggle availability">
+                    @if (pizza.isAvailable) { <app-icon name="check" [size]="14" /> Available } @else { <app-icon name="x" [size]="14" /> Sold Out }
+                  </button>
+                </td>
+                <td>
+                  <div class="action-buttons-group">
+                    <button (click)="openEdit(pizza)" class="action-icon-btn edit-btn" title="Edit" [attr.aria-label]="'Edit ' + pizza.name">
+                      <app-icon name="edit-2" [size]="15" />
+                    </button>
+                    <button (click)="deleteTarget.set(pizza)" class="action-icon-btn delete-btn" title="Delete" [attr.aria-label]="'Delete ' + pizza.name">
+                      <app-icon name="trash-2" [size]="15" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Add / Edit Modal -->
+  @if (modalOpen()) {
+    <div class="admin-modal-backdrop" (click)="closeModal()">
+      <div class="admin-modal card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>{{ editing() ? 'Edit Pizza' : 'Add New Pizza' }}</h3>
+          <button (click)="closeModal()" class="modal-close-btn" aria-label="Close"><app-icon name="x" [size]="18" /></button>
+        </div>
+
+        <form (ngSubmit)="submit()" class="modal-form">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="pz-name">Name *</label>
+              <input id="pz-name" type="text" name="name" [(ngModel)]="form.name" class="form-input" placeholder="e.g. Garden Harvest" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pz-cat">Category *</label>
+              <select id="pz-cat" name="category" [(ngModel)]="form.category" class="form-input">
+                @for (c of formCategories; track c) { <option [value]="c">{{ c }}</option> }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="pz-price">Price (USD) *</label>
+              <input id="pz-price" type="number" name="price" [(ngModel)]="form.price" class="form-input" placeholder="e.g. 14.99" min="0.01" step="0.01" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pz-rating">Rating (0–5)</label>
+              <input id="pz-rating" type="number" name="rating" [(ngModel)]="form.rating" class="form-input" placeholder="4.5" min="0" max="5" step="0.1" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pz-img">Image URL</label>
+            <input id="pz-img" type="url" name="image" [(ngModel)]="form.image" class="form-input" placeholder="https://images.unsplash.com/..." />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pz-desc">Description *</label>
+            <textarea id="pz-desc" name="description" [(ngModel)]="form.description" class="form-input" rows="3"
+                      placeholder="Main ingredients and what makes it special" required></textarea>
+          </div>
+
+          <div class="modal-checkboxes-grid">
+            <label class="modal-checkbox"><input type="checkbox" name="isVeg" [(ngModel)]="form.isVeg" /><span>Vegetarian</span></label>
+            <label class="modal-checkbox"><input type="checkbox" name="isSpicy" [(ngModel)]="form.isSpicy" /><span>Spicy</span></label>
+            <label class="modal-checkbox"><input type="checkbox" name="isAvailable" [(ngModel)]="form.isAvailable" /><span>Available to order</span></label>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" (click)="closeModal()" class="btn btn-outline">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+              @if (submitting()) { <div class="spinner spinner-sm"></div> Saving... } @else { {{ editing() ? 'Update Pizza' : 'Create Pizza' }} }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation -->
+  @if (deleteTarget(); as target) {
+    <div class="admin-modal-backdrop" (click)="deleteTarget.set(null)">
+      <div class="admin-modal card delete-confirm-modal" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="delete-modal-icon"><app-icon name="alert-triangle" [size]="36" /></div>
+        <h3>Delete "{{ target.name }}"?</h3>
+        <p>This removes the pizza from the menu permanently. Past orders are not affected.</p>
+        <div class="modal-actions" style="justify-content: center">
+          <button (click)="deleteTarget.set(null)" class="btn btn-outline">Cancel</button>
+          <button (click)="confirmDelete()" class="btn btn-primary" style="background: #dc2626">Delete Pizza</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

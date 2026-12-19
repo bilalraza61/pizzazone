@@ -1,0 +1,79 @@
+<div class="menu-page">
+  <section class="page-hero">
+    <div class="container">
+      <h1>Menu</h1>
+      <p>Every pizza is baked to order. Filter by style or search for a favorite.</p>
+    </div>
+  </section>
+
+  <div class="container menu-container">
+    <!-- Filters -->
+    <div class="menu-filters">
+      <div class="search-box">
+        <app-icon name="search" [size]="18" class="search-icon" />
+        <input
+          type="text"
+          placeholder="Search by name or ingredient"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+          class="search-input"
+          aria-label="Search pizzas"
+        />
+        @if (search()) {
+          <button (click)="search.set('')" class="search-clear" aria-label="Clear search">
+            <app-icon name="x" [size]="16" />
+          </button>
+        }
+      </div>
+
+      <div class="sort-box">
+        <app-icon name="sliders-horizontal" [size]="16" />
+        <select [ngModel]="sort()" (ngModelChange)="sort.set($event)" class="sort-select" aria-label="Sort pizzas">
+          @for (s of sorts; track s.value) {
+            <option [value]="s.value">{{ s.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="category-tabs" role="tablist">
+      @for (cat of categories; track cat) {
+        <button
+          role="tab"
+          [attr.aria-selected]="category() === cat"
+          class="cat-tab"
+          [class.active]="category() === cat"
+          (click)="setCategory(cat)"
+        >{{ cat }}</button>
+      }
+    </div>
+
+    <!-- Results Count -->
+    @if (!loading()) {
+      <p class="results-count">
+        @if (pizzas().length === 0) { No pizzas found } @else { {{ pizzas().length }} pizza{{ pizzas().length > 1 ? 's' : '' }} found }
+        @if (category() !== 'All') { in "{{ category() }}" }
+        @if (debouncedSearch()) { for "{{ debouncedSearch() }}" }
+      </p>
+    }
+
+    <!-- Pizza Grid -->
+    @if (loading()) {
+      <div class="loading-center" style="padding-bottom: 80px"><div class="spinner"></div></div>
+    } @else if (pizzas().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">🍕</div>
+        <h3>No Matches</h3>
+        <p>Nothing matches that search. Try a different word or category.</p>
+        <button class="btn btn-outline" (click)="clearFilters()">Reset Filters</button>
+      </div>
+    } @else {
+      <div class="menu-pizza-grid">
+        @for (pizza of pizzas(); track pizza._id) {
+          <app-pizza-card [pizza]="pizza" />
+        }
+      </div>
+    }
+  </div>
+</div>

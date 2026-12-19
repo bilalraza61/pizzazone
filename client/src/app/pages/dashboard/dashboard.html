@@ -1,0 +1,162 @@
+<div class="dashboard-page">
+  <section class="page-hero">
+    <div class="container">
+      <div class="dashboard-hero-content">
+        <div class="user-profile-avatar-lg">{{ initial(auth.user()?.name) }}</div>
+        <div>
+          <h1>Hi, {{ auth.user()?.name }}</h1>
+          <p>{{ auth.user()?.email }} • Customer since {{ memberSince() }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container dashboard-container">
+    <!-- Metric Cards -->
+    <div class="dashboard-stats-grid">
+      <div class="card stat-card">
+        <div class="stat-icon stat-icon-orders"><app-icon name="package" [size]="24" /></div>
+        <div><span class="stat-label">Total Orders</span><strong class="stat-val">{{ orders().length }}</strong></div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon stat-icon-active"><app-icon name="clock" [size]="24" /></div>
+        <div><span class="stat-label">In Progress</span><strong class="stat-val">{{ activeCount() }}</strong></div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon stat-icon-spent"><app-icon name="shopping-bag" [size]="24" /></div>
+        <div>
+          <span class="stat-label">Lifetime Spend</span><strong class="stat-val">{{ totalSpent() | price }}</strong>
+          @if (totalSaved()) { <span class="stat-saved">Saved {{ totalSaved() | price }} on delivery</span> }
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="dashboard-tabs">
+      <button class="tab-btn" [class.active]="activeTab() === 'orders'" (click)="activeTab.set('orders')">
+        <app-icon name="package" [size]="18" /> My Orders ({{ orders().length }})
+      </button>
+      <button class="tab-btn" [class.active]="activeTab() === 'profile'" (click)="activeTab.set('profile')">
+        <app-icon name="user" [size]="18" /> Account Details
+      </button>
+    </div>
+
+    @if (activeTab() === 'orders') {
+      <div class="dashboard-tab-content">
+        @if (loadingOrders()) {
+          <div class="loading-center"><div class="spinner"></div></div>
+        } @else if (orders().length === 0) {
+          <div class="card empty-state">
+            <div class="empty-icon">🍕</div>
+            <h3>No orders yet</h3>
+            <p>When you place an order, it will appear here so you can track it or order it again.</p>
+            <a routerLink="/menu" class="btn btn-primary btn-lg">Browse the Menu</a>
+          </div>
+        } @else {
+          <div class="orders-stack">
+            @for (order of orders(); track order._id) {
+              @let s = orderStatus(order);
+              <div class="card order-card">
+                <div class="order-card-header">
+                  <div>
+                    <div class="order-card-id">Order <strong>{{ orderNumber(order) }}</strong></div>
+                    <div class="order-card-date">{{ order.createdAt | dateTime }}</div>
+                  </div>
+                  <div class="order-card-header-right">
+                    <span class="status-badge {{ s | statusClass }}">{{ s }}</span>
+                    <a [routerLink]="['/order-confirmation', order._id]" class="btn btn-outline btn-sm track-btn">
+                      View Details <app-icon name="chevron-right" [size]="14" />
+                    </a>
+                  </div>
+                </div>
+
+                <div class="order-card-body">
+                  <div class="order-items-preview">
+                    @for (item of order.items; track $index) {
+                      <div class="preview-item">
+                        <img [src]="item.image || fallbackImg" [alt]="item.name" />
+                        <div class="preview-item-info">
+                          <span class="name">{{ item.name }}</span>
+                          @if (orderItemOptions(item)) { <span class="item-options">{{ orderItemOptions(item) }}</span> }
+                          <span class="qty">Qty: {{ item.quantity }}</span>
+                        </div>
+                        <span class="price">{{ itemPrice(item) * item.quantity | price }}</span>
+                      </div>
+                    }
+                  </div>
+
+                  <div class="order-card-footer">
+                    <div class="order-address-snippet">
+                      <app-icon name="map-pin" [size]="15" />
+                      <span>{{ order.deliveryAddress?.address }}, {{ order.deliveryAddress?.city }}</span>
+                    </div>
+                    <div class="order-footer-actions">
+                      <div class="order-total-block">
+                        <span>Total</span><strong>{{ orderTotal(order) | price }}</strong>
+                        @if (order.deliverySavings) {
+                          <small class="order-saved"><app-icon name="bike" [size]="12" /> <span class="saved-long">Free delivery · saved</span><span class="saved-short">Saved</span> {{ order.deliverySavings | price }}</small>
+                        }
+                      </div>
+                      <button (click)="reorder(order)" class="btn btn-dark btn-sm reorder-btn">
+                        <app-icon name="refresh-cw" [size]="14" /> Order Again
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (activeTab() === 'profile') {
+      <div class="dashboard-tab-content">
+        <div class="card profile-card">
+          <h3>Account Details</h3>
+          <p class="card-subtitle">Keep your name and phone number up to date so drivers can reach you.</p>
+
+          <form (ngSubmit)="saveProfile()" class="profile-form">
+            <div class="form-group">
+              <label class="form-label" for="p-name">Full Name</label>
+              <input id="p-name" name="name" type="text" class="form-input" [(ngModel)]="profileForm.name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="p-email">Email Address</label>
+              <input id="p-email" type="email" class="form-input" [value]="auth.user()?.email || ''" disabled
+                     style="background: var(--gray-100); cursor: not-allowed" />
+              <small style="color: var(--text-light); margin-top: 4px; display: block">Your email is used to sign in and can't be changed here.</small>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="p-phone">Phone Number</label>
+              <input id="p-phone" name="phone" type="tel" class="form-input" placeholder="(212) 555-0123" [(ngModel)]="profileForm.phone" />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" [disabled]="savingProfile()">
+                @if (savingProfile()) { <div class="spinner spinner-sm"></div> Saving... } @else { Save Changes }
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Free-delivery savings -->
+        @if (totalSaved() || freeDeliveryMin()) {
+          <div class="card profile-card savings-card" [class.has-savings]="totalSaved()">
+            <div class="savings-icon"><app-icon name="bike" [size]="22" /></div>
+            <div class="savings-body">
+              <h3>Free delivery</h3>
+              @if (totalSaved()) {
+                <p class="savings-amount">You've saved <strong>{{ totalSaved() | price }}</strong> on delivery</p>
+                <p class="card-subtitle">Across {{ freeOrders() }} order{{ freeOrders() === 1 ? '' : 's' }} that shipped free.
+                  @if (freeDeliveryMin()) { Orders of {{ freeDeliveryMin() | price }} or more always ship free. }
+                </p>
+              } @else {
+                <p class="card-subtitle">Orders of <strong>{{ freeDeliveryMin() | price }}</strong> or more ship free. Your savings will show up here.</p>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

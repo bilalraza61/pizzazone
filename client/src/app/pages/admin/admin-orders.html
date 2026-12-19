@@ -1,0 +1,173 @@
+<div class="admin-orders-page">
+  <div class="admin-page-header">
+    <div>
+      <h2>Orders</h2>
+      <p class="admin-page-desc">Follow every order and move it through each stage.</p>
+    </div>
+    <div class="admin-header-actions">
+      <button (click)="exportCsv()" class="btn btn-outline btn-sm" [disabled]="loading() || filtered().length === 0"
+              [title]="'Download the ' + filtered().length + ' orders shown as a spreadsheet (CSV)'">
+        <app-icon name="download" [size]="14" /> Export CSV
+      </button>
+      <button (click)="fetch()" class="btn btn-outline btn-sm"><app-icon name="refresh-cw" [size]="14" /> Refresh</button>
+    </div>
+  </div>
+
+  <!-- Tabs and Search -->
+  <div class="card admin-filter-bar">
+    <div class="admin-status-tabs">
+      @for (tab of tabs; track tab) {
+        <button class="status-tab-btn" [class.active]="selectedStatus() === tab" (click)="selectedStatus.set(tab)">{{ tab }}</button>
+      }
+    </div>
+
+    <div class="admin-search-box">
+      <app-icon name="search" [size]="16" class="search-icon" />
+      <input type="text" placeholder="Search by order number, customer or phone" [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search orders" />
+      @if (search()) {
+        <button class="clear-btn" (click)="search.set('')" aria-label="Clear search"><app-icon name="x" [size]="14" /></button>
+      }
+    </div>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="card admin-table-card">
+    @if (loading()) {
+      <div class="admin-loading-wrap"><div class="spinner"></div></div>
+    } @else if (filtered().length === 0) {
+      <div class="empty-state" style="padding: 60px 0">
+        <div class="empty-icon">📦</div>
+        <h3>No matching orders</h3>
+        <p>Try another status or search term.</p>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order</th><th>Customer</th><th>Address</th><th>Items</th>
+              <th>Total</th><th>Placed</th><th>Status</th><th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of filtered(); track order._id) {
+              @let s = orderStatus(order);
+              <tr>
+                <td><strong class="order-mono-id">{{ orderNumber(order) }}</strong></td>
+                <td>
+                  <div class="customer-cell">
+                    <strong>{{ order.deliveryAddress?.name || order.customer?.name || 'Customer' }}</strong>
+                    <span>{{ order.deliveryAddress?.phone || order.customer?.email }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="address-cell">
+                    <span>{{ order.deliveryAddress?.address }}</span>
+                    <small>{{ order.deliveryAddress?.city }}</small>
+                  </div>
+                </td>
+                <td>
+                  <div class="items-summary-cell">
+                    <strong>{{ itemCountLabel(order) }}</strong>
+                    <small>{{ itemsSummary(order) }}</small>
+                  </div>
+                </td>
+                <td>
+                  <strong class="price-text">{{ orderTotal(order) | price }}</strong>
+                  <span class="payment-tag" [class.paid]="order.paymentStatus === 'paid'" [class.pending]="order.paymentMethod === 'card' && order.paymentStatus === 'unpaid'">{{ paymentLabel(order) }}</span>
+                  @if (order.deliverySavings) {
+                    <span class="free-tag" [title]="'Free delivery saved the customer ' + (order.deliverySavings | price)">Free delivery</span>
+                  }
+                </td>
+                <td><span class="date-text">{{ order.createdAt | dateTime }}</span></td>
+                <td>
+                  <select class="status-select-sm status-border-{{ s.replaceAll(' ', '') }}" (change)="changeStatus(order._id, $any($event.target).value)" aria-label="Change status">
+                    @for (opt of statuses; track opt) { <option [value]="opt" [selected]="opt === s">{{ opt }}</option> }
+                  </select>
+                </td>
+                <td>
+                  <button (click)="selected.set(order)" class="action-icon-btn view-btn" title="View Full Details" aria-label="View full details">
+                    <app-icon name="eye" [size]="15" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Order Detail Modal -->
+  @if (selected(); as o) {
+    @let s = orderStatus(o);
+    <div class="admin-modal-backdrop" (click)="selected.set(null)">
+      <div class="admin-modal card order-detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <h3>Order {{ orderNumber(o) }}</h3>
+            <span class="modal-sub">Placed on {{ o.createdAt | dateTime }}</span>
+          </div>
+          <button (click)="selected.set(null)" class="modal-close-btn" aria-label="Close"><app-icon name="x" [size]="18" /></button>
+        </div>
+
+        <div class="modal-body-content">
+          <div class="detail-status-bar">
+            <span>Status:</span>
+            <span class="status-badge {{ s | statusClass }}">{{ s }}</span>
+            <select class="status-select-sm" (change)="changeStatus(o._id, $any($event.target).value)" style="margin-left: auto" aria-label="Change status">
+              @for (opt of statuses; track opt) { <option [value]="opt" [selected]="opt === s">{{ opt }}</option> }
+            </select>
+          </div>
+
+          <div class="detail-section">
+            <h4>Deliver To</h4>
+            <div class="detail-info-grid">
+              <div><strong>Name:</strong> {{ o.deliveryAddress?.name }}</div>
+              <div><strong>Phone:</strong> {{ o.deliveryAddress?.phone }}</div>
+              <div style="grid-column: span 2"><strong>Address:</strong> {{ o.deliveryAddress?.address }}, {{ o.deliveryAddress?.city }}</div>
+              @if (o.deliveryAddress?.instructions) {
+                <div style="grid-column: span 2"><strong>Instructions:</strong> <em>"{{ o.deliveryAddress?.instructions }}"</em></div>
+              }
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h4>Items Ordered ({{ itemCount(o) }})</h4>
+            <div class="detail-items-list">
+              @for (item of o.items; track $index) {
+                <div class="detail-item-row">
+                  <img [src]="item.image || fallbackImg" [alt]="item.name" />
+                  <div class="detail-item-name">
+                    <strong>{{ item.name }}</strong>
+                    @if (orderItemOptions(item)) { <span class="item-options">{{ orderItemOptions(item) }}</span> }
+                    @if (item.note) { <span class="item-note">Note: “{{ item.note }}”</span> }
+                    <span>Quantity: {{ item.quantity }}</span>
+                  </div>
+                  <div class="detail-item-cost">{{ itemPrice(item) * item.quantity | price }}</div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="detail-total-box">
+            <div class="detail-row"><span>Subtotal:</span><span>{{ o.subtotal || orderTotal(o) - (o.deliveryFee ?? defaultDeliveryFee) | price }}</span></div>
+            @if (o.deliverySavings) {
+              <div class="detail-row"><span>Delivery Fee:</span><span><s class="bill-was">{{ o.deliverySavings | price }}</s> <strong class="bill-free">Free</strong></span></div>
+              <div class="detail-row detail-savings"><span>Free delivery saved:</span><span>{{ o.deliverySavings | price }}</span></div>
+            } @else {
+              <div class="detail-row"><span>Delivery Fee:</span><span>{{ (o.deliveryFee ?? defaultDeliveryFee) ? ((o.deliveryFee ?? defaultDeliveryFee) | price) : 'Free' }}</span></div>
+            }
+            <div class="detail-divider"></div>
+            <div class="detail-row total-row"><span>{{ o.paymentStatus === 'paid' ? 'Total Paid:' : 'Total Due:' }}</span><span>{{ orderTotal(o) | price }}</span></div>
+            <div class="detail-row"><span>Payment:</span><span>{{ paymentLabel(o) }}</span></div>
+          </div>
+        </div>
+
+        <div class="modal-actions" style="margin-top: 24px">
+          <button (click)="selected.set(null)" class="btn btn-dark">Close</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

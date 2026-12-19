@@ -1,0 +1,96 @@
+<div class="contact-page">
+  <section class="page-hero">
+    <div class="container">
+      <span class="page-hero-tag">CONTACT</span>
+      <h1>How Can We Help?</h1>
+      <p>Questions about an order, catering for an event or feedback for the kitchen? Reach out and a real person will reply.</p>
+    </div>
+  </section>
+
+  <div class="container contact-container">
+    <!-- Info Cards -->
+    <div class="contact-cards-grid">
+      <div class="card contact-info-card">
+        <div class="contact-card-icon"><app-icon name="phone" [size]="24" /></div>
+        <h3>Phone</h3>
+        <p class="card-desc">Orders, changes and delivery questions</p>
+        <strong class="contact-detail">+1 (800) 555-0199</strong>
+        <span class="contact-sub">Toll-free during opening hours</span>
+      </div>
+      <div class="card contact-info-card">
+        <div class="contact-card-icon"><app-icon name="mail" [size]="24" /></div>
+        <h3>Email</h3>
+        <p class="card-desc">General questions, catering and large orders</p>
+        <strong class="contact-detail">support&#64;pizzazone.com</strong>
+        <span class="contact-sub">We reply within one business day</span>
+      </div>
+      <div class="card contact-info-card">
+        <div class="contact-card-icon"><app-icon name="map-pin" [size]="24" /></div>
+        <h3>Restaurant</h3>
+        <p class="card-desc">Dine in, pick up or say hello</p>
+        <strong class="contact-detail">123 Mulberry Street, New York</strong>
+        <span class="contact-sub">NY 10013, United States</span>
+      </div>
+      <div class="card contact-info-card">
+        <div class="contact-card-icon"><app-icon name="clock" [size]="24" /></div>
+        <h3>Opening Hours</h3>
+        <p class="card-desc">Open seven days a week</p>
+        <strong class="contact-detail">Mon–Thu 11 AM – 11 PM</strong>
+        <span class="contact-sub">Fri–Sun 11 AM – 1 AM</span>
+      </div>
+    </div>
+
+    <!-- Contact Form & FAQ -->
+    <div class="contact-split-grid">
+      <div class="card form-card">
+        <h2>Send a Message</h2>
+        <p class="form-sub">Fill in the form and we'll get back to you by email.</p>
+
+        <form (ngSubmit)="submit()" class="contact-form">
+          <div class="form-group">
+            <label class="form-label" for="c-name">Full Name *</label>
+            <input id="c-name" name="name" type="text" class="form-input" placeholder="Your name" [(ngModel)]="form.name" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="c-email">Email Address *</label>
+            <input id="c-email" name="email" type="email" class="form-input" placeholder="you@example.com" [(ngModel)]="form.email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="c-subject">Subject</label>
+            <input id="c-subject" name="subject" type="text" class="form-input" placeholder="What is this about?" [(ngModel)]="form.subject" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="c-message">Message *</label>
+            <textarea id="c-message" name="message" class="form-input" rows="5" placeholder="How can we help?" [(ngModel)]="form.message" required style="resize: vertical"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" [disabled]="submitting()" style="width: 100%">
+            @if (submitting()) {
+              <div class="spinner spinner-sm"></div> Sending...
+            } @else {
+              <app-icon name="send" [size]="18" /> Send Message
+            }
+          </button>
+        </form>
+      </div>
+
+      <div class="faq-wrap">
+        <h2>Common Questions</h2>
+        <p class="faq-sub">Answers to what customers ask us most often.</p>
+        <div class="faq-list">
+          @for (faq of faqs; track faq.q; let idx = $index) {
+            <div class="card faq-item" [class.open]="openFaq() === idx">
+              <button class="faq-question-btn" (click)="toggleFaq(idx)" [attr.aria-expanded]="openFaq() === idx">
+                <span>{{ faq.q }}</span>
+                <app-icon name="chevron-down" [size]="18" class="faq-arrow" [class.rotated]="openFaq() === idx" />
+              </button>
+              @if (openFaq() === idx) {
+                <div class="faq-answer"><p>{{ faq.a }}</p></div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

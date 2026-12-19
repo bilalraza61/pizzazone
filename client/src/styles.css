@@ -1,0 +1,39 @@
+/*
+ * Global styles. Loaded in the same order as the old React app imported them,
+ * so the cascade (and the design) is unchanged.
+ */
+@import './styles/base.css';
+@import './styles/navbar.css';
+@import './styles/footer.css';
+@import './styles/admin-layout.css';
+@import './styles/pizza-card.css';
+@import './styles/home.css';
+@import './styles/menu.css';
+@import './styles/about.css';
+@import './styles/contact.css';
+@import './styles/cart.css';
+@import './styles/auth.css';
+@import './styles/not-found.css';
+@import './styles/checkout.css';
+@import './styles/order-confirmation.css';
+@import './styles/dashboard.css';
+@import './styles/admin-dashboard.css';
+@import './styles/admin-pizzas.css';
+@import './styles/admin-orders.css';
+@import './styles/admin-users.css';
+@import './styles/pizza-detail.css';
+
+/* Small tag above About / Contact page titles (was an inline style in React) */
+.page-hero-tag {
+  display: inline-block;
+  background: rgba(230, 57, 70, 0.2);
+  color: var(--orange);
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Logo on login/register is now a link back home */
+a.auth-logo { color: inherit; text-decoration: none; }

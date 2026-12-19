@@ -1,0 +1,81 @@
+<nav class="navbar" [class.navbar-scrolled]="scrolled()">
+  <div class="container navbar-inner">
+    <!-- Logo -->
+    <a routerLink="/" class="navbar-logo" (click)="closeMenu()">
+      <div class="logo-icon"><app-icon name="pizza" [size]="22" /></div>
+      <span>Pizza<span class="logo-accent">Zone</span></span>
+    </a>
+
+    <!-- Desktop Links -->
+    <ul class="navbar-links">
+      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a></li>
+      <li><a routerLink="/menu" routerLinkActive="active">Menu</a></li>
+      <li><a routerLink="/about" routerLinkActive="active">About</a></li>
+      <li><a routerLink="/contact" routerLinkActive="active">Contact</a></li>
+    </ul>
+
+    <!-- Desktop Actions -->
+    <div class="navbar-actions">
+      <a routerLink="/cart" class="cart-btn" aria-label="Cart">
+        <app-icon name="shopping-cart" [size]="20" />
+        @if (cart.totalItems() > 0) {
+          <span class="cart-badge">{{ cart.totalItems() }}</span>
+        }
+      </a>
+
+      @if (auth.user(); as user) {
+        <div class="user-menu">
+          <button class="user-menu-btn">
+            <div class="user-avatar">{{ initial(user.name) }}</div>
+            <span class="user-name">{{ firstName(user.name) }}</span>
+          </button>
+          <div class="user-dropdown">
+            @if (auth.isAdmin()) {
+              <a routerLink="/admin" class="dropdown-item"><app-icon name="layout-dashboard" [size]="15" /> Admin Panel</a>
+            } @else {
+              <a routerLink="/dashboard" class="dropdown-item"><app-icon name="user" [size]="15" /> My Account</a>
+            }
+            <button class="dropdown-item dropdown-logout" (click)="logout()">
+              <app-icon name="log-out" [size]="15" /> Logout
+            </button>
+          </div>
+        </div>
+      } @else {
+        <a routerLink="/login" class="btn btn-primary btn-sm">Sign In</a>
+      }
+    </div>
+
+    <!-- Mobile Toggle -->
+    <button class="mobile-toggle" (click)="toggle()" aria-label="Toggle menu" [attr.aria-expanded]="isOpen()">
+      <app-icon [name]="isOpen() ? 'x' : 'menu'" [size]="24" />
+    </button>
+  </div>
+
+  <!-- Mobile Menu -->
+  @if (isOpen()) {
+    <button class="mobile-backdrop" aria-label="Close menu" (click)="closeMenu()"></button>
+  }
+  <div class="mobile-menu" [class.open]="isOpen()">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+    <a routerLink="/menu" routerLinkActive="active">Menu</a>
+    <a routerLink="/about" routerLinkActive="active">About</a>
+    <a routerLink="/contact" routerLinkActive="active">Contact</a>
+    <a routerLink="/cart" routerLinkActive="active" class="mobile-cart-link">
+      <app-icon name="shopping-cart" [size]="18" /> Cart
+      @if (cart.totalItems() > 0) {
+        <span class="cart-badge">{{ cart.totalItems() }}</span>
+      }
+    </a>
+    <div class="mobile-divider"></div>
+    @if (auth.user()) {
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin"><app-icon name="layout-dashboard" [size]="16" /> Admin Panel</a>
+      } @else {
+        <a routerLink="/dashboard" routerLinkActive="active"><app-icon name="user" [size]="16" /> My Account</a>
+      }
+      <button class="mobile-logout" (click)="logout()"><app-icon name="log-out" [size]="16" /> Sign Out</button>
+    } @else {
+      <a routerLink="/login" class="btn btn-primary">Sign In / Create Account</a>
+    }
+  </div>
+</nav>

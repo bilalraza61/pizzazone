@@ -1,0 +1,137 @@
+<div class="order-confirm-page">
+  @if (loading()) {
+    <div class="container loading-center" style="min-height: 60vh"><div class="spinner"></div></div>
+  } @else if (error() || !order()) {
+    <div class="container">
+      <div class="empty-state" style="padding-top: 80px">
+        <div class="empty-icon">⚠️</div>
+        <h3>We Couldn't Find That Order</h3>
+        <p>{{ error() || 'We could not find the details for this order.' }}</p>
+        <a routerLink="/menu" class="btn btn-primary">Return to Menu</a>
+      </div>
+    </div>
+  } @else {
+    @let o = order()!;
+    <div class="order-confirm-hero">
+      <div class="container">
+        <div class="success-badge-icon"><app-icon [name]="awaitingPayment() ? 'clock' : 'check-circle-2'" [size]="48" /></div>
+        <h1>{{ awaitingPayment() ? 'Waiting for Payment' : o.paymentStatus === 'expired' ? 'Payment Not Completed' : 'Thank You, Your Order Is In!' }}</h1>
+        <p class="order-subtitle">We've received your order and the kitchen will start on it shortly. You can follow its progress below.</p>
+        <div class="order-id-tag">Order number: <span>{{ number() }}</span></div>
+      </div>
+    </div>
+
+    <div class="container order-confirm-content">
+      <!-- Status Tracker -->
+      <div class="card status-tracker-card">
+        <div class="tracker-header">
+          <div>
+            <h3>Order Status: <span class="status-badge {{ status() | statusClass }}">{{ status() }}</span></h3>
+            <p class="eta-text"><app-icon name="clock" [size]="16" /> Estimated delivery: <strong>30–40 minutes</strong></p>
+          </div>
+          <div class="order-placed-time">Placed on {{ o.createdAt | dateTime }}</div>
+        </div>
+
+        <div class="timeline-wrapper">
+          <div class="timeline-steps">
+            @for (step of steps; track step; let idx = $index) {
+              <div class="timeline-step" [class.completed]="stepIdx() >= idx" [class.active]="stepIdx() === idx">
+                <div class="timeline-node">{{ stepIdx() >= idx ? '✓' : idx + 1 }}</div>
+                <span class="timeline-label">{{ step }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="order-details-grid">
+        <!-- Order Items -->
+        <div class="card order-items-card">
+          <h3>Order Summary</h3>
+          <div class="items-list">
+            @for (item of o.items; track $index) {
+              <div class="order-item-row">
+                <img [src]="item.image || fallbackImg" [alt]="item.name" class="order-item-thumb" />
+                <div class="order-item-info">
+                  <span class="order-item-name">{{ item.name }}</span>
+                  <span class="order-item-size">{{ orderItemOptions(item) || 'Medium' }} • Qty: {{ item.quantity }}</span>
+                  @if (item.note) { <span class="item-note">“{{ item.note }}”</span> }
+                </div>
+                <div class="order-item-price">{{ itemPrice(item) * item.quantity | price }}</div>
+              </div>
+            }
+          </div>
+
+          <div class="order-bill-summary">
+            <div class="bill-row"><span>Subtotal</span><span>{{ subtotal() | price }}</span></div>
+            <div class="bill-row"><span>Delivery Fee</span>
+              @if (savings()) {
+                <span><s class="bill-was">{{ savings() | price }}</s> <strong class="bill-free">Free</strong></span>
+              } @else {
+                <span>{{ deliveryFee() ? (deliveryFee() | price) : 'Free' }}</span>
+              }
+            </div>
+            @if (savings()) {
+              <p class="bill-savings"><app-icon name="check-circle-2" [size]="15" /> Free delivery: you saved {{ savings() | price }} on this order</p>
+            }
+            <div class="bill-divider"></div>
+            <div class="bill-row bill-total"><span>Total</span><span>{{ total() | price }}</span></div>
+          </div>
+        </div>
+
+        <!-- Delivery & Payment Info -->
+        <div class="card delivery-info-card">
+          <h3>Delivery &amp; Payment</h3>
+          <div class="info-group">
+            <div class="info-label"><app-icon name="map-pin" [size]="16" /> Delivery Address</div>
+            <p class="info-value">
+              <strong>{{ o.deliveryAddress?.name }}</strong><br />
+              {{ o.deliveryAddress?.address }}<br />
+              {{ o.deliveryAddress?.city }}
+            </p>
+          </div>
+
+          <div class="info-group">
+            <div class="info-label"><app-icon name="phone" [size]="16" /> Phone</div>
+            <p class="info-value">{{ o.deliveryAddress?.phone }}</p>
+          </div>
+
+          @if (o.deliveryAddress?.instructions) {
+            <div class="info-group">
+              <div class="info-label">Delivery Instructions</div>
+              <p class="info-value info-instructions">"{{ o.deliveryAddress?.instructions }}"</p>
+            </div>
+          }
+
+          <div class="info-group">
+            <div class="info-label">Payment Method</div>
+            <div class="payment-pill">
+              @if (isCard()) {
+                <span class="payment-icon">💳</span>
+                <div>
+                  <strong>Card · Stripe (test mode)</strong>
+                  <p>
+                    @if (isPaid()) { Paid {{ total() | price }} on {{ o.paidAt | dateTime }} }
+                    @else if (o.paymentStatus === 'expired') { The payment was canceled, so this order will not be prepared. }
+                    @else { We're confirming your payment with Stripe. Refresh in a moment. }
+                  </p>
+                </div>
+              } @else {
+                <span class="payment-icon">💵</span>
+                <div>
+                  <strong>Cash on Delivery</strong>
+                  <p>Please have {{ total() | price }} ready for the driver</p>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="confirm-actions">
+            <a routerLink="/dashboard" class="btn btn-outline btn-block"><app-icon name="package" [size]="16" /> View My Orders</a>
+            <a routerLink="/menu" class="btn btn-primary btn-block"><app-icon name="shopping-bag" [size]="16" /> Keep Browsing</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

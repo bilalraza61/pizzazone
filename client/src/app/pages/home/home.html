@@ -1,0 +1,183 @@
+<div class="home-page">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-overlay"></div>
+      <img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1600&q=80" alt="Wood-fired pizza on a table" class="hero-img" />
+    </div>
+    <div class="container hero-content">
+      <div class="hero-text">
+        <span class="hero-tag">🍕 Baked to order in New York</span>
+        <h1>Fresh From Our Oven. <span class="highlight">Hot at Your Door.</span></h1>
+        <p>Hand-stretched dough, premium toppings and a pizza baked the moment you order. Order in seconds, track every step and enjoy it at your door in 30–40 minutes.</p>
+        <div class="hero-stats">
+          <div class="stat"><strong>500+</strong><span>Pizzas baked daily</span></div>
+          <div class="stat-divider"></div>
+          <div class="stat"><strong>4.9★</strong><span>Customer rating</span></div>
+          <div class="stat-divider"></div>
+          <div class="stat"><strong>30 min</strong><span>Typical delivery</span></div>
+        </div>
+        <div class="hero-actions">
+          <a routerLink="/menu" class="btn btn-primary btn-lg">Start Your Order <app-icon name="arrow-right" [size]="20" /></a>
+          <a routerLink="/menu" class="btn btn-secondary btn-lg">Browse the Menu</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-plate">
+          <img src="https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?w=800&q=80" alt="" class="hero-pizza" />
+        </div>
+        <div class="hero-chip chip-rating">
+          <span class="chip-icon chip-icon-star"><app-icon name="star" [size]="16" fill="currentColor" /></span>
+          <span class="chip-body"><strong>4.9</strong><small>2,000+ reviews</small></span>
+        </div>
+        <div class="hero-chip chip-delivery">
+          <span class="chip-icon chip-icon-bike"><app-icon name="bike" [size]="16" /></span>
+          <span class="chip-body"><strong>30–40 min</strong><small>{{ deliveryLabel() }}</small></span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">↓</div>
+  </section>
+
+  <!-- Features -->
+  <section class="features-bar">
+    <div class="container">
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-icon" style="background: #fee2e2"><app-icon name="clock" [size]="22" color="#E63946" /></div>
+          <div><strong>Quick Delivery</strong><p>Most orders arrive in 30–40 min</p></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background: #dcfce7"><app-icon name="leaf" [size]="22" color="#16a34a" /></div>
+          <div><strong>Fresh Ingredients</strong><p>Dough and sauce made daily</p></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background: #fef9c3"><app-icon name="award" [size]="22" color="#ca8a04" /></div>
+          <div><strong>Made to Order</strong><p>Nothing sits under a heat lamp</p></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="background: #ede9fe"><app-icon name="shield-check" [size]="22" color="#7c3aed" /></div>
+          <div><strong>Secure Checkout</strong><p>Pay by card or cash</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section categories-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="overline">Shop by Style</span>
+        <h2>Find Your Favorite</h2>
+        <p>Five styles of pizza, from simple classics to specialty pies</p>
+      </div>
+      <div class="categories-grid">
+        @for (cat of categories; track cat.name) {
+          <a routerLink="/menu" [queryParams]="{ category: cat.name }" class="category-card" [style.--cat-color]="cat.color">
+            <div class="category-emoji">{{ cat.emoji }}</div>
+            <h3>{{ cat.name }}</h3>
+            <p>{{ cat.desc }}</p>
+            <span class="category-arrow"><app-icon name="chevron-right" [size]="16" /></span>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Pizzas -->
+  <section class="section featured-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="overline">Customer Favorites</span>
+        <h2>Highest-Rated Pizzas</h2>
+        <p>The pizzas our customers order again and again</p>
+      </div>
+      @if (loading()) {
+        <div class="loading-center"><div class="spinner"></div></div>
+      } @else {
+        <div class="pizza-grid">
+          @for (pizza of featured(); track pizza._id) {
+            <app-pizza-card [pizza]="pizza" />
+          }
+        </div>
+      }
+      <div class="section-cta">
+        <a routerLink="/menu" class="btn btn-outline btn-lg">See the Full Menu <app-icon name="arrow-right" [size]="18" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Promo Banner -->
+  <section class="promo-banner">
+    <div class="container">
+      <div class="promo-inner">
+        <div class="promo-text">
+          <span class="promo-tag"><app-icon name="flame" [size]="16" /> Members Get More</span>
+          <h2>Create an Account in Under a Minute</h2>
+          <p>Save your details for faster checkout, follow every order from the oven to your door and reorder your favorites in a few taps.</p>
+          <a routerLink="/register" class="btn btn-primary btn-lg">Create Free Account <app-icon name="arrow-right" [size]="18" /></a>
+        </div>
+        <div class="promo-image">
+          <img src="https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?w=600&q=80" alt="Fresh pizza ready to serve" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section testimonials-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="overline">Reviews</span>
+        <h2>Trusted by Our Neighbors</h2>
+        <p>What customers say after their orders arrive</p>
+      </div>
+      <div class="testimonials-grid">
+        @for (t of testimonials; track t.id) {
+          <div class="testimonial-card">
+            <div class="testimonial-stars">
+              @for (s of stars(t.rating); track s) {
+                <app-icon name="star" [size]="16" fill="#f59e0b" color="#f59e0b" />
+              }
+            </div>
+            <p class="testimonial-text">"{{ t.text }}"</p>
+            <div class="testimonial-author">
+              <div class="testimonial-avatar">{{ t.avatar }}</div>
+              <div>
+                <strong>{{ t.name }}</strong>
+                <span>{{ t.location }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact / Location -->
+  <section class="section contact-section">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <span class="overline">Location</span>
+          <h2>Stop By Our Kitchen</h2>
+          <p>Grab a table in our Little Italy dining room, pick up your order at the counter or have it delivered anywhere nearby.</p>
+          <div class="contact-details">
+            <div class="contact-item">📍 <span>123 Mulberry Street, New York, NY 10013</span></div>
+            <div class="contact-item">📞 <span>(212) 555-0147</span></div>
+            <div class="contact-item">📧 <span>hello&#64;pizzazone.com</span></div>
+            <div class="contact-item">🕐 <span>Mon–Thu: 11 AM – 11 PM · Fri–Sun: 11 AM – 1 AM</span></div>
+          </div>
+          <a routerLink="/contact" class="btn btn-primary" style="margin-top: 24px">Get in Touch <app-icon name="arrow-right" [size]="16" /></a>
+        </div>
+        <div class="contact-map">
+          <div class="map-placeholder">
+            <img src="https://images.unsplash.com/photo-1590846406792-0adc7f938f1d?w=800&q=80" alt="PizzaZone dining room" />
+            <div class="map-overlay"><span>🍕 PizzaZone · Little Italy</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

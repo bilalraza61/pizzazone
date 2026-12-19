@@ -1,0 +1,119 @@
+<div class="checkout-page">
+  @if (cart.items().length === 0) {
+    <div class="container">
+      <div class="empty-state" style="padding-top: 100px">
+        <div class="empty-icon">🛒</div>
+        <h3>Your cart is empty</h3>
+        <p>Add at least one pizza to continue to checkout.</p>
+        <a routerLink="/menu" class="btn btn-primary btn-lg">Browse the Menu</a>
+      </div>
+    </div>
+  } @else {
+    <section class="page-hero">
+      <div class="container"><h1>Checkout</h1><p>Tell us where to deliver and how you'd like to pay</p></div>
+    </section>
+
+    <div class="container checkout-container">
+      <div class="checkout-grid">
+        <!-- Delivery Form -->
+        <div class="checkout-form-section">
+          <h2>Delivery Details</h2>
+          <form (ngSubmit)="submit()" novalidate class="checkout-form">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="name" class="form-label"><app-icon name="user" [size]="14" /> Full Name</label>
+                <input id="name" name="name" type="text" [(ngModel)]="form.name" (ngModelChange)="clearError('name')"
+                       class="form-input" [class.error]="errors().name" placeholder="Your full name" autocomplete="name" />
+                @if (errors().name) { <p class="form-error">{{ errors().name }}</p> }
+              </div>
+              <div class="form-group">
+                <label for="phone" class="form-label"><app-icon name="phone" [size]="14" /> Phone Number</label>
+                <input id="phone" name="phone" type="tel" [(ngModel)]="form.phone" (ngModelChange)="clearError('phone')"
+                       class="form-input" [class.error]="errors().phone" placeholder="(212) 555-0123" autocomplete="tel" />
+                @if (errors().phone) { <p class="form-error">{{ errors().phone }}</p> }
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="address" class="form-label"><app-icon name="map-pin" [size]="14" /> Delivery Address</label>
+              <input id="address" name="address" type="text" [(ngModel)]="form.address" (ngModelChange)="clearError('address')"
+                     class="form-input" [class.error]="errors().address" placeholder="Street address, apt / suite" autocomplete="street-address" />
+              @if (errors().address) { <p class="form-error">{{ errors().address }}</p> }
+            </div>
+
+            <div class="form-group">
+              <label for="city" class="form-label">City</label>
+              <input id="city" name="city" type="text" [(ngModel)]="form.city" (ngModelChange)="clearError('city')"
+                     class="form-input" [class.error]="errors().city" placeholder="New York" autocomplete="address-level2" />
+              @if (errors().city) { <p class="form-error">{{ errors().city }}</p> }
+            </div>
+
+            <div class="form-group">
+              <label for="instructions" class="form-label"><app-icon name="file-text" [size]="14" /> Delivery Instructions (optional)</label>
+              <textarea id="instructions" name="instructions" [(ngModel)]="form.instructions" class="form-input"
+                        placeholder="Gate code, floor, or 'leave at the door'" rows="3" style="resize: vertical"></textarea>
+            </div>
+
+            <fieldset class="payment-options">
+              <legend class="form-label">Payment Method</legend>
+              <label class="payment-option" [class.selected]="payment() === 'cash_on_delivery'">
+                <input type="radio" name="payment" value="cash_on_delivery" [checked]="payment() === 'cash_on_delivery'"
+                       (change)="payment.set('cash_on_delivery')" />
+                <span class="payment-note-icon">💵</span>
+                <span><strong>Cash on Delivery</strong><small>Pay the driver in cash when your order arrives.</small></span>
+              </label>
+              @if (cardEnabled()) {
+                <label class="payment-option" [class.selected]="payment() === 'card'">
+                  <input type="radio" name="payment" value="card" [checked]="payment() === 'card'" (change)="payment.set('card')" />
+                  <span class="payment-note-icon">💳</span>
+                  <span>
+                    <strong>Card <span class="test-mode-tag">Test mode</span></strong>
+                    <small>Pay securely on Stripe. Use test card 4242 4242 4242 4242 with any future date and CVC.</small>
+                  </span>
+                </label>
+              }
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary btn-lg place-order-btn" [disabled]="loading()">
+              @if (loading()) {
+                <div class="spinner spinner-sm"></div> {{ payment() === 'card' ? 'Redirecting to Stripe...' : 'Placing order...' }}
+              } @else if (payment() === 'card') {
+                <app-icon name="credit-card" [size]="18" /> Pay {{ total() | price }}
+              } @else {
+                <app-icon name="shopping-bag" [size]="18" /> Place Order — {{ total() | price }}
+              }
+            </button>
+          </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="checkout-summary">
+          <div class="summary-card">
+            <h3>Your Order ({{ itemCount() }})</h3>
+            <div class="checkout-items">
+              @for (item of cart.items(); track item.key) {
+                <div class="checkout-item">
+                  <img [src]="item.image" [alt]="item.name" />
+                  <div class="checkout-item-info">
+                    <span>{{ item.name }}</span>
+                    <span class="item-options">{{ options.describe(item) }}</span>
+                    <span class="checkout-item-qty">× {{ item.quantity }}</span>
+                  </div>
+                  <strong>{{ item.price * item.quantity | price }}</strong>
+                </div>
+              }
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-rows">
+              <div class="summary-row"><span>Subtotal</span><strong>{{ cart.subtotal() | price }}</strong></div>
+              <div class="summary-row"><span>Delivery Fee</span><strong>{{ deliveryFee() ? (deliveryFee() | price) : 'Free' }}</strong></div>
+              <app-free-delivery-progress />
+              <div class="summary-divider"></div>
+              <div class="summary-row summary-total"><span>Total</span><strong>{{ total() | price }}</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
