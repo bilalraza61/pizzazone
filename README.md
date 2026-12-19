@@ -2,8 +2,6 @@
 
 A full-stack pizza delivery app built with **Angular**, **Express**, **Node.js** and **MongoDB** (MEAN). Customers order and track pizzas; admins manage the menu, prices, orders and customers.
 
-> Portfolio project by **Bilal Raza** · [MIT License](LICENSE)
-
 ## Features
 
 **Customers**
@@ -98,8 +96,28 @@ npm start               # http://localhost:5173
 ## Project Structure
 
 ```text
-client/   Angular app (pages, shared components, services)
-server/   Express API (routes → controllers → services → models)
+pizzazone/
+├── client/                  # Angular frontend
+│   └── src/
+│       ├── app/
+│       │   ├── core/        # Services (API, auth, cart), guards, models
+│       │   ├── layout/      # Navbar, footer
+│       │   ├── shared/      # Reusable components (pizza card, Google button…)
+│       │   └── pages/       # Home, menu, cart, checkout, dashboard, admin…
+│       └── styles/          # Page stylesheets
+│
+├── server/                  # Express API
+│   ├── config/              # Environment, constants, database
+│   ├── routes/              # API endpoints
+│   ├── controllers/         # Request handling
+│   ├── services/            # Business logic (orders, payments, email, Google)
+│   ├── models/              # User, Pizza, Order, Setting
+│   ├── middleware/          # Auth, validation, errors
+│   ├── validators/          # Input checks
+│   ├── scripts/             # Seed data, create admin
+│   └── .env.example         # Settings template
+│
+└── README.md
 ```
 
 ## License
