@@ -13,7 +13,7 @@ A full-stack pizza delivery app built with **Angular**, **Express**, **Node.js**
 - **Sign in with Google** or email and password
 - Responsive on phone, tablet and desktop
 
-**Admins** (`/admin`)
+**Admins** (`/admin`, sign in at `/admin/login`)
 - Dashboard with revenue, orders, customers and recent orders
 - Add, edit, delete and mark pizzas sold out
 - Edit size, crust, topping and delivery prices, and the free-delivery amount

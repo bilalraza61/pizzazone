@@ -26,6 +26,9 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./pages/auth/login').then((m) => m.LoginPage), title: 'Sign In — PizzaZone' },
   { path: 'register', loadComponent: () => import('./pages/auth/register').then((m) => m.RegisterPage), title: 'Create Account — PizzaZone' },
 
+  // Admin sign-in: email and password only (no Google)
+  { path: 'admin/login', loadComponent: () => import('./pages/auth/login').then((m) => m.LoginPage), data: { admin: true }, title: 'Admin Sign In — PizzaZone' },
+
   // Admin portal
   {
     path: 'admin',

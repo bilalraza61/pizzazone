@@ -87,6 +87,6 @@ export class AdminLayout {
   logout() {
     this.auth.logout();
     this.toast.success('Logged out');
-    this.router.navigateByUrl('/login');
+    this.router.navigateByUrl('/admin/login');
   }
 }

@@ -17,8 +17,13 @@ import { User } from '../../core/models';
       <div class="auth-left">
         <div class="auth-left-content">
           <a routerLink="/" class="auth-logo"><app-icon name="pizza" [size]="28" />PizzaZone</a>
-          <h2>Good to See You Again</h2>
-          <p>Sign in to check on an order, reorder a favorite or update your details.</p>
+          @if (admin()) {
+            <h2>Admin Portal</h2>
+            <p>Manage pizzas, orders, toppings and customers.</p>
+          } @else {
+            <h2>Good to See You Again</h2>
+            <p>Sign in to check on an order, reorder a favorite or update your details.</p>
+          }
           <img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=600&q=80" alt="Delicious pizza" class="auth-hero-img" />
         </div>
       </div>
@@ -26,11 +31,18 @@ import { User } from '../../core/models';
       <div class="auth-right">
         <div class="auth-form-container">
           <div class="auth-form-header">
-            <h1>Sign In</h1>
-            <p>New to PizzaZone? <a routerLink="/register">Create an account</a></p>
+            @if (admin()) {
+              <h1>Admin Sign In</h1>
+              <p>Use your admin email and password.</p>
+            } @else {
+              <h1>Sign In</h1>
+              <p>New to PizzaZone? <a routerLink="/register">Create an account</a></p>
+            }
           </div>
 
-          <app-google-sign-in text="signin_with" (signedIn)="welcome($event)" />
+          @if (!admin()) {
+            <app-google-sign-in text="signin_with" (signedIn)="welcome($event)" />
+          }
 
           <form (ngSubmit)="submit()" class="auth-form" novalidate>
             <div class="form-group">
@@ -61,10 +73,16 @@ import { User } from '../../core/models';
             </button>
           </form>
 
-          <div class="auth-divider"><span>or</span></div>
-          <div class="auth-alt">
-            <a routerLink="/register" class="btn btn-outline btn-lg" style="width: 100%; justify-content: center">Create an Account</a>
-          </div>
+          @if (admin()) {
+            <div class="auth-alt">
+              <a routerLink="/login" class="btn btn-outline btn-lg" style="width: 100%; justify-content: center">Customer sign in</a>
+            </div>
+          } @else {
+            <div class="auth-divider"><span>or</span></div>
+            <div class="auth-alt">
+              <a routerLink="/register" class="btn btn-outline btn-lg" style="width: 100%; justify-content: center">Create an Account</a>
+            </div>
+          }
         </div>
       </div>
     </div>
@@ -73,6 +91,8 @@ import { User } from '../../core/models';
 export class LoginPage {
   /** Set by authGuard when it redirects here (?returnUrl=/checkout). */
   readonly returnUrl = input<string>();
+  /** True on /admin/login (route data): email and password only, admins only. */
+  readonly admin = input(false);
 
   private auth = inject(AuthService);
   private toast = inject(ToastService);
@@ -84,6 +104,11 @@ export class LoginPage {
 
   /** After email or Google sign-in: greet and go back to where the user came from */
   protected welcome(user: User) {
+    if (this.admin() && user.role !== 'admin') {
+      this.auth.logout();
+      this.toast.error('This page is for admins. Customers sign in on the main sign-in page.');
+      return;
+    }
     this.toast.success(`Welcome back, ${firstName(user.name)}!`);
     // Only follow same-site relative paths
     const back = this.returnUrl();

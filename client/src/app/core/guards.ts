@@ -9,10 +9,10 @@ export const authGuard: CanActivateFn = (_route, state) => {
   return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
-/** Admins only. */
+/** Admins only; signed-out visitors go to the admin sign-in page. */
 export const adminGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (!auth.isLoggedIn()) return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  if (!auth.isLoggedIn()) return router.createUrlTree(['/admin/login'], { queryParams: { returnUrl: state.url } });
   return auth.isAdmin() ? true : router.createUrlTree(['/']);
 };
