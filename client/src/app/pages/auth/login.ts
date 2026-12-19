@@ -73,12 +73,12 @@ import { User } from '../../core/models';
             </button>
           </form>
 
+          <div class="auth-divider"><span>or</span></div>
           @if (admin()) {
             <div class="auth-alt">
               <a routerLink="/login" class="btn btn-outline btn-lg" style="width: 100%; justify-content: center">Customer sign in</a>
             </div>
           } @else {
-            <div class="auth-divider"><span>or</span></div>
             <div class="auth-alt">
               <a routerLink="/register" class="btn btn-outline btn-lg" style="width: 100%; justify-content: center">Create an Account</a>
             </div>
